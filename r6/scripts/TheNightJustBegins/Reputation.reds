@@ -30,6 +30,10 @@ public final func ReevaluateDetectionOverwrite(
 
         return false;
       }
+
+      if IsDefined(player) && player.GetNCPDReputation() <= -50 {
+        GameObject.ChangeAttitudeToHostile(owner, target);
+      }
     }
   }
 
