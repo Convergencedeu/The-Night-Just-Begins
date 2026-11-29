@@ -1,16 +1,25 @@
-@addField(PlayerPuppet)
-public let m_ncpdReputation: Int32 = 0;
+@addField(PlayerPuppetPS)
+public persistent let m_ncpdReputation: Int32;
+
+@addMethod(PlayerPuppetPS)
+public func GetNCPDReputation() -> Int32 {
+  return this.m_ncpdReputation;
+}
+
+@addMethod(PlayerPuppetPS)
+public func SetNCPDReputation(value: Int32) -> Void {
+  this.m_ncpdReputation = value;
+}
 
 @addMethod(PlayerPuppet)
 public func GetNCPDReputation() -> Int32 {
-    return this.m_ncpdReputation;
+    return this.GetPS().GetNCPDReputation();
 }
 
 @addMethod(PlayerPuppet)
 public func SetNCPDReputation(value: Int32) -> Void {
-    this.m_ncpdReputation = value;
+    this.GetPS().SetNCPDReputation(value);
 }
-
 
 @wrapMethod(SenseComponent)
 public final func ReevaluateDetectionOverwrite(
