@@ -9,3 +9,4 @@ local player = Game.GetPlayer()player:SetNCPDReputation(int)
 
 If the number is above or equals 50, then if you approach a NCPD patrol, they won't react to you unless you start attacking.
 If the number is below 50, then vanilla cyberpunk detection system will initiate.
+If the number is below -50, then each NCPD NPC will be hostile towards you.
