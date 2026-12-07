@@ -1,5 +1,12 @@
+// fields
+
 @addField(PlayerPuppetPS)
 public persistent let m_ncpdReputation: Int32;
+
+@addField(SenseComponent)
+private let m_ncpdMult: Float;
+
+// methods
 
 @addMethod(PlayerPuppetPS)
 public func GetNCPDReputation() -> Int32 {
@@ -21,6 +28,8 @@ public func SetNCPDReputation(value: Int32) -> Void {
     this.GetPS().SetNCPDReputation(value);
 }
 
+// wrapping methods
+
 @wrapMethod(SenseComponent)
 public final func ReevaluateDetectionOverwrite(
   target: wref<GameObject>,
@@ -32,16 +41,37 @@ public final func ReevaluateDetectionOverwrite(
     if IsDefined(owner) && owner.IsPrevention() {
       let player = target as PlayerPuppet;
 
-      if IsDefined(player) && player.GetNCPDReputation() >= 50 {
-        this.SetDetectionOverwrite(target.GetEntityID());
+      if IsDefined(player) {
+        let result = wrappedMethod(target, isVisible);
+        let id = target.GetEntityID();
+        
+        if player.GetNCPDReputation() >= NCPDConfig.FriendlyThreshold() {
+        this.SetDetectionOverwrite(id);
         this.SetDetectionAttitudeOverwrite(n"player");
-        this.ResetDetection(target.GetEntityID());
+        this.ResetDetection(id);
 
         return false;
-      }
+        }
 
-      if IsDefined(player) && player.GetNCPDReputation() <= -50 {
-        GameObject.ChangeAttitudeToHostile(owner, target);
+        if player.GetNCPDReputation() <= NCPDConfig.CautiousThreshold() {
+          let mult = 1.0 + Cast<Float> (-player.GetNCPDReputation()) / 10.0;
+          this.SetDetectionMultiplier(id, mult);
+          this.m_ncpdMult = mult;
+        } else if this.m_ncpdMult > 0.0 {
+          if this.GetDetectionMultiplier(id) == this.m_ncpdMult {
+            this.SetDetectionMultiplier(id, 1.0);
+          }
+          this.m_ncpdMult = 0.0;
+        }
+        
+        if player.GetNCPDReputation() <= NCPDConfig.HostileThreshold() {
+          let mult = 1.0 + Cast<Float> (-player.GetNCPDReputation()) / 10.0;
+          this.SetDetectionMultiplier(id, mult);
+          this.m_ncpdMult = mult;
+          GameObject.ChangeAttitudeToHostile(owner, target);
+        }
+
+        return result;
       }
     }
   }
@@ -58,7 +88,7 @@ protected cb func OnKillRewardEvent(evt: ref<KillRewardEvent>) -> Bool {
 
 
       let loss = Equals(evt.killType, gameKillType.Normal) ? 5 : 1;
-      let newRep = Max(player.GetNCPDReputation() - loss, -100);
+      let newRep = Max(player.GetNCPDReputation() - loss, NCPDConfig.MinRep());
       player.SetNCPDReputation(newRep);
     }
   }
@@ -85,7 +115,7 @@ public final static func GiveReward(
     let player = GameInstance.GetPlayerSystem(gi).GetLocalPlayerControlledGameObject() as PlayerPuppet;
     if IsDefined(player) {
       let gain = RandRange(1, 6);
-      let newRep = Min(player.GetNCPDReputation() + gain, 100);
+      let newRep = Min(player.GetNCPDReputation() + gain, NCPDConfig.MaxRep());
       player.SetNCPDReputation(newRep);
     }
   }
