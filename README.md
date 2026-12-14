@@ -6,11 +6,9 @@ Mod for cyberpunk that interacts with it's environment
 
 ## Reputation:
 
-For now your reputation can be increased by completing minor activities and decreased by killing or taking down NCPD NPCs.
+For now Reputation is limited to NCPD reputation, it can be increased by completing minor activities and decreased by killing or taking down NCPD NPCs.
 
-You can also use this command in Cyber Engine Tweaks(CET) to modify your reputation:
-
-local player = Game.GetPlayer()player:SetNCPDReputation(value)print("Player reputation is now:",player:GetNCPDReputation())
+You no longer have to use CET to change your Reputation and print it out. With the recent change, reputation tab was added to in-game menu. If you open it(normally you have to press I), you gonna see a tab named "Reputation". You can check your current reputation there.
 
 
 ### What reputation does exactly:
